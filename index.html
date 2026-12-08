@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#eef0f4" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="琴次" />
+  <meta name="format-detection" content="telephone=no" />
+  <title>琴次 · 练琴计数器</title>
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div id="mobileShell" class="mobile-shell">
+    <div class="glass-ambient" aria-hidden="true"></div>
+
+    <!-- 顶部极简图标栏 -->
+    <header class="top-bar">
+      <div class="top-group">
+        <button id="openItemsBtn" class="glass-icon-btn" type="button" data-tooltip="曲目与练习段落" aria-label="曲目与练习段落">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="8" y1="6" x2="21" y2="6"></line>
+            <line x1="8" y1="12" x2="21" y2="12"></line>
+            <line x1="8" y1="18" x2="21" y2="18"></line>
+            <circle cx="4" cy="6" r="1"></circle>
+            <circle cx="4" cy="12" r="1"></circle>
+            <circle cx="4" cy="18" r="1"></circle>
+          </svg>
+        </button>
+        <button id="openHistoryBtn" class="glass-icon-btn" type="button" data-tooltip="历史练习统计" aria-label="历史练习统计">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="20" x2="18" y2="10"></line>
+            <line x1="12" y1="20" x2="12" y2="4"></line>
+            <line x1="6" y1="20" x2="6" y2="14"></line>
+          </svg>
+        </button>
+      </div>
+
+      <div class="top-group">
+        <button id="wakeBadgeBtn" class="glass-icon-btn is-wake-on" type="button" data-tooltip="屏幕常亮防息屏已开启 · 点击切换" aria-label="屏幕常亮开关">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+          </svg>
+        </button>
+        <button id="soundToggleBtn" class="glass-icon-btn" type="button" data-tooltip="提示音已开启 · 点击静音" aria-label="开关提示音">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <path id="soundWave1" d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+            <path id="soundWave2" d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+            <line id="soundMuteLine" class="hidden" x1="22" y1="9" x2="16" y2="15"></line>
+          </svg>
+        </button>
+        <button id="openSettingsBtn" class="glass-icon-btn" type="button" data-tooltip="偏好与触控设置" aria-label="偏好与触控设置">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- 当前段落与模式切换 -->
+    <section class="stage-head">
+      <div class="piece-title-wrap">
+        <h1 id="activeItemTitle" class="piece-title" data-tooltip="点击重命名当前段落">今日主攻段落</h1>
+        <input id="activeItemTitleInput" class="piece-title-input hidden" type="text" maxlength="40" aria-label="编辑段落名称" />
+      </div>
+
+      <div class="mode-switch" role="group" aria-label="计数模式">
+        <button id="modeTargetBtn" class="mode-btn is-active" type="button" data-tooltip="目标计数模式：累加次数直至达标" aria-label="目标计数模式">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="9"></circle>
+            <circle cx="12" cy="12" r="5"></circle>
+            <circle cx="12" cy="12" r="1.5" fill="currentColor"></circle>
+          </svg>
+        </button>
+        <button id="modeStreakBtn" class="mode-btn" type="button" data-tooltip="难点连对模式：连续无失误达标" aria-label="难点连对模式">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2c.5 3.5-2 5.5-2 8.5a4 4 0 0 0 8 0c0-2-1-3.5-2-5 2.5 1.5 4 4.2 4 7a8 8 0 1 1-16 0c0-4.2 3.2-7.8 8-10.5z"></path>
+          </svg>
+        </button>
+      </div>
+    </section>
+
+    <!-- 中央沉浸圆环计数舞台（支持点击圆环 +1、右滑 +1、左滑撤销/弹错） -->
+    <main id="counterStage" class="counter-stage">
+      <div id="ringContainer" class="ring-container" data-tooltip="轻点圆环或右滑 +1 · 左滑撤销/弹错">
+        <div class="ring-glass-disc" aria-hidden="true"></div>
+        <svg class="progress-ring" viewBox="0 0 260 260" aria-hidden="true">
+          <defs>
+            <linearGradient id="ringGradDefault" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#11141a" />
+              <stop offset="100%" stop-color="#4b5563" />
+            </linearGradient>
+            <linearGradient id="ringGradGoal" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#059669" />
+              <stop offset="100%" stop-color="#34d399" />
+            </linearGradient>
+          </defs>
+          <circle class="ring-track" cx="130" cy="130" r="112" />
+          <circle id="ringProgress" class="ring-progress" cx="130" cy="130" r="112" />
+        </svg>
+
+        <div class="counter-readout">
+          <div id="goalBadge" class="goal-badge hidden" data-tooltip="当前目标已达成！" aria-label="目标达成">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="20 6 9 17 4 12"></polyline>
+            </svg>
+          </div>
+          <div id="mainCount" class="main-count">0</div>
+          <div class="target-stepper">
+            <button id="targetDecBtn" class="step-btn" type="button" data-tooltip="目标减 1" aria-label="目标减 1">
+              <svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+                <line x1="5" y1="12" x2="19" y2="12"></line>
+              </svg>
+            </button>
+            <span class="target-slash">/</span>
+            <input id="targetInput" class="target-input" type="number" inputmode="numeric" min="1" max="999" value="10" data-tooltip="点击修改目标次数" aria-label="目标次数" />
+            <button id="targetIncBtn" class="step-btn" type="button" data-tooltip="目标加 1" aria-label="目标加 1">
+              <svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+                <line x1="12" y1="5" x2="12" y2="19"></line>
+                <line x1="5" y1="12" x2="19" y2="12"></line>
+              </svg>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 难点连对规则胶囊 -->
+      <div id="streakBar" class="streak-bar hidden">
+        <div class="streak-rule-group">
+          <button id="ruleResetBtn" class="mini-seg-btn is-active" type="button" data-tooltip="弹错规则：计数归零" aria-label="弹错归零">
+            <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path>
+              <polyline points="3 3 3 8 8 8"></polyline>
+            </svg>
+          </button>
+          <button id="ruleMinusBtn" class="mini-seg-btn" type="button" data-tooltip="弹错规则：计数退回 1" aria-label="弹错退回 1">
+            <span class="mini-glyph">-1</span>
+          </button>
+        </div>
+        <div class="streak-meta-divider" aria-hidden="true"></div>
+        <div class="streak-meta">
+          <span class="streak-stat" data-tooltip="历史最高连对次数">
+            <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"></path>
+              <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"></path>
+              <path d="M4 22h16"></path>
+              <path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"></path>
+              <path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"></path>
+              <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"></path>
+            </svg>
+            <strong id="bestStreakNum">0</strong>
+          </span>
+          <span class="streak-stat" data-tooltip="本段累计尝试次数">
+            <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="17 1 21 5 17 9"></polyline>
+              <path d="M3 11V9a4 4 0 0 1 4-4h14"></path>
+              <polyline points="7 23 3 19 7 15"></polyline>
+              <path d="M21 13v2a4 4 0 0 1-4 4H3"></path>
+            </svg>
+            <strong id="attemptsNum">0</strong>
+          </span>
+        </div>
+      </div>
+
+      <!-- 防误触轻提示 -->
+      <div id="cooldownToast" class="cooldown-toast">
+        <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+        </svg>
+        <span>防误触</span>
+      </div>
+    </main>
+
+    <!-- 底部拇指操作区 -->
+    <footer class="controls-dock">
+      <button id="mistakeBtn" class="glass-tile-btn btn-secondary" type="button" data-tooltip="撤销 -1" aria-label="撤销或记录弹错">
+        <svg id="mistakeIconUndo" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M9 14L4 9l5-5"></path>
+          <path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5v0a5.5 5.5 0 0 1-5.5 5.5H11"></path>
+        </svg>
+        <svg id="mistakeIconFail" class="hidden" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="9"></circle>
+          <line x1="15" y1="9" x2="9" y2="15"></line>
+          <line x1="9" y1="9" x2="15" y2="15"></line>
+        </svg>
+      </button>
+
+      <button id="incrementBtn" class="glass-tile-btn btn-primary" type="button" data-tooltip="练习完成 +1" aria-label="练习完成加一">
+        <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round">
+          <line x1="12" y1="5" x2="12" y2="19"></line>
+          <line x1="5" y1="12" x2="19" y2="12"></line>
+        </svg>
+      </button>
+
+      <button id="resetBtn" class="glass-tile-btn btn-ghost" type="button" data-tooltip="清零当前计数" aria-label="清零当前计数">
+        <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 12a9 9 0 1 1-2.64-6.36"></path>
+          <polyline points="21 3 21 9 15 9"></polyline>
+        </svg>
+      </button>
+    </footer>
+
+    <!-- ==================== 底部滑出玻璃抽屉：曲目段落 ==================== -->
+    <div id="sheetItems" class="sheet-backdrop hidden" role="dialog" aria-modal="true" aria-label="曲目与练习段落">
+      <div class="bottom-sheet">
+        <div class="sheet-header">
+          <div class="sheet-handle" aria-hidden="true"></div>
+          <div class="sheet-title-row">
+            <span class="sheet-title-icon">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M9 18V5l10-2v11"></path>
+                <circle cx="6" cy="18" r="3"></circle>
+                <circle cx="16" cy="16" r="3"></circle>
+              </svg>
+              <span>曲目段落</span>
+            </span>
+            <button class="glass-icon-btn sheet-close-btn" data-close-sheet="sheetItems" type="button" aria-label="关闭">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round">
+                <line x1="6" y1="6" x2="18" y2="18"></line>
+                <line x1="18" y1="6" x2="6" y2="18"></line>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="sheet-body">
+          <div class="today-summary-card">
+            <div class="today-stat" data-tooltip="今日累计练习次数">
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="17 1 21 5 17 9"></polyline>
+                <path d="M3 11V9a4 4 0 0 1 4-4h14"></path>
+                <polyline points="7 23 3 19 7 15"></polyline>
+                <path d="M21 13v2a4 4 0 0 1-4 4H3"></path>
+              </svg>
+              <strong id="todayRepsNum">0</strong>
+            </div>
+            <div class="today-stat-sep" aria-hidden="true"></div>
+            <div class="today-stat" data-tooltip="今日达标完成轮数">
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+                <polyline points="22 4 12 14.01 9 11.01"></polyline>
+              </svg>
+              <strong id="todayRoundsNum">0</strong>
+            </div>
+          </div>
+
+          <form id="newItemForm" class="new-item-form">
+            <input id="newItemInput" class="new-item-input" type="text" maxlength="40" placeholder="新建段落..." aria-label="输入曲目或段落名" />
+            <button class="new-item-submit" type="submit" data-tooltip="添加练习段落" aria-label="添加练习段落">
+              <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round">
+                <line x1="12" y1="5" x2="12" y2="19"></line>
+                <line x1="5" y1="12" x2="19" y2="12"></line>
+              </svg>
+            </button>
+          </form>
+
+          <div id="itemsList" class="items-list"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== 底部滑出玻璃抽屉：历史统计 ==================== -->
+    <div id="sheetHistory" class="sheet-backdrop hidden" role="dialog" aria-modal="true" aria-label="历史练习统计">
+      <div class="bottom-sheet">
+        <div class="sheet-header">
+          <div class="sheet-handle" aria-hidden="true"></div>
+          <div class="sheet-title-row">
+            <span class="sheet-title-icon">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="18" y1="20" x2="18" y2="10"></line>
+                <line x1="12" y1="20" x2="12" y2="4"></line>
+                <line x1="6" y1="20" x2="6" y2="14"></line>
+              </svg>
+              <span>历史统计</span>
+            </span>
+            <button class="glass-icon-btn sheet-close-btn" data-close-sheet="sheetHistory" type="button" aria-label="关闭">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round">
+                <line x1="6" y1="6" x2="18" y2="18"></line>
+                <line x1="18" y1="6" x2="6" y2="18"></line>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="sheet-body">
+          <div class="chart-card">
+            <div id="weekChartHeader" class="chart-header" data-tooltip="最近 7 天累计练习 0 次">
+              <span class="chart-title-icon">
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="3" y="4" width="18" height="18" rx="3"></rect>
+                  <line x1="16" y1="2" x2="16" y2="6"></line>
+                  <line x1="8" y1="2" x2="8" y2="6"></line>
+                  <line x1="3" y1="10" x2="21" y2="10"></line>
+                </svg>
+                <span class="chart-range-num">7D</span>
+              </span>
+              <span id="weekTotalText" class="chart-sub">0</span>
+            </div>
+            <div id="weekChart" class="week-chart"></div>
+          </div>
+
+          <div id="historyList" class="history-list"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== 底部滑出玻璃抽屉：偏好与触控设置 ==================== -->
+    <div id="sheetSettings" class="sheet-backdrop hidden" role="dialog" aria-modal="true" aria-label="偏好与触控设置">
+      <div class="bottom-sheet">
+        <div class="sheet-header">
+          <div class="sheet-handle" aria-hidden="true"></div>
+          <div class="sheet-title-row">
+            <span class="sheet-title-icon">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="3"></circle>
+                <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+              </svg>
+              <span>偏好与触控设置</span>
+            </span>
+            <button class="glass-icon-btn sheet-close-btn" data-close-sheet="sheetSettings" type="button" aria-label="关闭">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round">
+                <line x1="6" y1="6" x2="18" y2="18"></line>
+                <line x1="18" y1="6" x2="6" y2="18"></line>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="sheet-body">
+          <div class="setting-card">
+            <div class="setting-row">
+              <span class="setting-label">防误触冷却</span>
+              <select id="cooldownSelect" class="glass-select" aria-label="防误触冷却时长">
+                <option value="0">关闭</option>
+                <option value="400">0.4 秒</option>
+                <option value="800">0.8 秒</option>
+                <option value="1200">1.2 秒</option>
+                <option value="2000">2.0 秒</option>
+              </select>
+            </div>
+
+            <div class="setting-row">
+              <span class="setting-label">提示音量</span>
+              <div class="setting-control-inline">
+                <input id="volumeRange" type="range" min="0" max="100" value="60" aria-label="提示音量" />
+                <span id="volumeValueText" class="range-val">60%</span>
+                <button id="testSoundBtn" class="pill-btn-sm" type="button">试听</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="setting-card">
+            <div class="setting-row">
+              <div class="setting-text-col">
+                <span class="setting-label">触感震动反馈</span>
+                <span class="setting-sub">安卓支持短震提示，iOS Safari 将自动静音忽略</span>
+              </div>
+              <label class="glass-switch">
+                <input id="hapticToggle" type="checkbox" checked />
+                <span class="switch-track"></span>
+              </label>
+            </div>
+
+            <div class="setting-row">
+              <div class="setting-text-col">
+                <span class="setting-label">练琴防息屏（Wake Lock）</span>
+                <span class="setting-sub">放在谱架上时保持屏幕常亮</span>
+              </div>
+              <label class="glass-switch">
+                <input id="wakeLockToggle" type="checkbox" checked />
+                <span class="switch-track"></span>
+              </label>
+            </div>
+
+            <div class="setting-row">
+              <div class="setting-text-col">
+                <span class="setting-label">蓝牙踏板 / 外接键盘</span>
+                <span class="setting-sub">+1：Space / PageDown / → / ↓ · 撤销：Backspace / PageUp / ←</span>
+              </div>
+              <label class="glass-switch">
+                <input id="pedalToggle" type="checkbox" checked />
+                <span class="switch-track"></span>
+              </label>
+            </div>
+          </div>
+
+          <div class="setting-footnote">
+            长按任意图标约 0.4 秒可查看功能说明；在中央区域右滑 +1，左滑撤销或记录弹错。
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 全局玻璃悬停/长按说明气泡 -->
+    <div id="glassTooltip" class="glass-tooltip" role="tooltip" aria-hidden="true"></div>
+  </div>
+
+  <script src="./store.js"></script>
+  <script src="./audio.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
